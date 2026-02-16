@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menos pasadas y comparaciones</title>
+
+    
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: #f0f0f0;
+            margin: 0;
+            padding: 40px 10px;
+        }
+        h1 {
+            margin-bottom: 5px;
+            font-size: 32px;
+        }
+        p {
+            margin-top: 0;
+        }
+        #array {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin: 25px 0;
+        }
+        .num {
+            padding: 10px 20px;
+            border-radius: 5px;
+            background: #90EE90;
+            color: #000;
+            min-width: 35px;
+            font-size: 18px;
+        }
+        button {
+            padding: 10px 25px;
+            font-size: 16px;
+            margin: 10px;
+            cursor: pointer;
+            border: 1px solid #444;
+            border-radius: 3px;
+            background: #fff;
+        }
+        button:hover {
+            background: #eee;
+        }
+        #info {
+            margin-top: 20px;
+            font-size: 18px;
+        }
+        #original, #ordenado {
+            display: none; 
+        }
+    </style>
+</head>
+<body>
+    <h1>Menos pasadas y comparaciones</h1>
+    <p>Array inicial: <strong>[16, 4, 50, 25, 7, 81, 31, 32, 32, 40, 10]</strong></p>
+
+   
+    <div id="array"></div>
+
+   
+    <button onclick="ordenar()">Iniciar Ordenamiento</button>
+    <button onclick="reiniciar()">Reiniciar</button>
+
+   
+    <div id="original">Original: [16, 4, 50, 25, 7, 81, 31, 32, 32, 40 , 10]</div>
+    <div id="ordenado"></div>
+
+    
+    <div id="info">Comparaciones: 0 | Intercambios: 0 | Pasadas: 0</div>
+
+    <script>
+       
+        function countingSort(arr) {
+            if (arr.length === 0) return arr;
+            
+            const min = Math.min(...arr);
+            const max = Math.max(...arr);
+            const range = max - min + 1;
+            const count = new Array(range).fill(0);
+            const output = new Array(arr.length).fill(0);
+            
+           
+            for (let num of arr) {
+                count[num - min]++;
+            }
+            
+           
+            for (let i = 1; i < range; i++) {
+                count[i] += count[i - 1];
+            }
+            
+            
+            for (let i = arr.length - 1; i >= 0; i--) {
+                output[count[arr[i] - min] - 1] = arr[i];
+                count[arr[i] - min]--;
+            }
+            
+            
+            for (let i = 0; i < arr.length; i++) {
+                arr[i] = output[i];
+            }
+            return arr;
+        }
+
+       
+        const ejemplo = [16, 4, 50, 25, 7, 81, 31, 32, 32, 40, 10];
+        let comparaciones = 0; // siempre 0 en counting sort
+        let intercambios = 0;  // 0: no hay swaps, solo escrituras
+        let pasadas = 0;
+
+        function pintarArray(valores) {
+            const cont = document.getElementById('array');
+            cont.innerHTML = '';
+            valores.forEach(v => {
+                const d = document.createElement('div');
+                d.className = 'num';
+                d.textContent = v;
+                cont.appendChild(d);
+            });
+        }
+
+        function actualizarInfo() {
+            document.getElementById('info').textContent =
+                `Comparaciones: ${comparaciones} | Intercambios: ${intercambios} | Pasadas: ${pasadas}`;
+        }
+
+        function ordenar() {
+            pasadas = 3; // contar, acumular, construir
+            const resultado = countingSort([...ejemplo]);
+            pintarArray(resultado);
+            document.getElementById('ordenado').innerHTML =
+                'Ordenado: [' + resultado.join(', ') + ']';
+            actualizarInfo();
+        }
+
+        function reiniciar() {
+            comparaciones = 0;
+            intercambios = 0;
+            pasadas = 0;
+            pintarArray(ejemplo);
+            actualizarInfo();
+        }
+
+        
+        reiniciar();
+    </script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Más Pasadas y Comparaciones</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; background: #f0f0f0; }
+        #array { display: flex; justify-content: center; gap: 5px; margin: 20px 0; font-size: 20px; }
+        .num { padding: 10px 15px; border-radius: 5px; background: #4CAF50; color: white; min-width: 30px; transition: all 0.5s; }
+        .comparing { background: red !important; transform: scale(1.1); }
+        .swapped { background: orange !important; }
+        .sorted { background: lightgreen !important; }
+        button { padding: 10px 20px; font-size: 16px; margin: 10px; cursor: pointer; }
+        #info { font-size: 18px; margin: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Más Pasadas y Comparaciones</h1>
+    <p>Array inicial: <strong>[16, 4, 50, 25, 7, 81, 31, 32, 32, 40, 10]</strong></p>
+    <div id="array"></div>
+    <button onclick="startSort()">Iniciar Ordenamiento</button>
+    <button onclick="resetArray()">Reiniciar</button>
+    <div id="info">Comparaciones: 0 | Intercambios: 0 | Pasadas: 0</div>
+
+    <script>
+        const originalArray = [16, 4, 50, 25, 7, 81, 31, 32, 32, 40, 10];
+        let array = [...originalArray];
+        let numsDivs;
+        let comparisons = 0;
+        let swaps = 0;
+        let passes = 0;
+
+        function renderArray() {
+            const container = document.getElementById('array');
+            container.innerHTML = '';
+            numsDivs = array.map((num, i) => {
+                const div = document.createElement('div');
+                div.className = 'num';
+                div.textContent = num;
+                div.id = `num-${i}`;
+                container.appendChild(div);
+                return div;
+            });
+        }
+
+        function highlight(i, j, className) {
+            numsDivs[i].classList.add(className);
+            numsDivs[j].classList.add(className);
+        }
+
+        function clearHighlights() {
+            document.querySelectorAll('.num').forEach(div => {
+                div.classList.remove('comparing', 'swapped', 'sorted');
+            });
+        }
+
+        function updateInfo() {
+            document.getElementById('info').textContent = 
+                `Comparaciones: ${comparisons} | Intercambios: ${swaps} | Pasadas: ${passes}`;
+        }
+
+        async function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        async function cocktailSort() {
+            let swapped;
+            passes = 0;
+            do {
+                swapped = false;
+                passes++;
+
+                
+                for (let i = 0; i < array.length - 1; i++) {
+                    comparisons++;
+                    clearHighlights();
+                    highlight(i, i + 1, 'comparing');
+                    updateInfo();
+                    await delay(500);
+
+                    if (array[i] > array[i + 1]) {
+                        [array[i], array[i + 1]] = [array[i + 1], array[i]];
+                        swaps++;
+                        highlight(i, i + 1, 'swapped');
+                        updateInfo();
+                        await delay(800);
+                    }
+                    clearHighlights();
+                }
+
+                
+                for (let i = array.length - 2; i > 0; i--) {
+                    comparisons++;
+                    clearHighlights();
+                    highlight(i, i + 1, 'comparing');
+                    updateInfo();
+                    await delay(500);
+
+                    if (array[i] > array[i + 1]) {
+                        [array[i], array[i + 1]] = [array[i + 1], array[i]];
+                        swaps++;
+                        highlight(i, i + 1, 'swapped');
+                        updateInfo();
+                        await delay(800);
+                    }
+                    clearHighlights();
+                }
+
+                if (!swapped) break;
+            } while (true);
+
+            
+            numsDivs.forEach(div => div.classList.add('sorted'));
+        }
+
+        function startSort() {
+            array = [...originalArray];
+            comparisons = 0;
+            swaps = 0;
+            passes = 0;
+            renderArray();
+            updateInfo();
+            cocktailSort();
+        }
+
+        function resetArray() {
+            array = [...originalArray];
+            comparisons = 0;
+            swaps = 0;
+            passes = 0;
+            clearHighlights();
+            renderArray();
+            updateInfo();
+        }
+
+       
+        renderArray();
+    </script>
+</body>
+</html>
